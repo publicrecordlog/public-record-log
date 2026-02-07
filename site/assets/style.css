@@ -28,10 +28,11 @@ body{
   line-height:1.55;
 }
 
-a{color:var(--link);text-decoration:none}
+a{color:var(--link);text-decoration:underline}
 a:hover{text-decoration:underline}
 
-.container{max-width:var(--max); margin:0 auto; padding:22px 16px 56px}
+.container{max-width:var(--max); margin:0 auto; padding:18px 16px 56px}
+.noscript{margin:10px 0; padding:10px 12px; border:1px solid var(--border); background:var(--panel); border-radius:8px; font-size:14px}
 
 @media (max-width: 520px){
   .header{padding:14px}
@@ -75,10 +76,11 @@ a:hover{text-decoration:underline}
 }
 .pills{display:flex; flex-wrap:wrap; gap:8px}
 .pill{
-  padding:7px 10px; border-radius:999px; border:1px solid var(--border);
+  padding:6px 10px; border-radius:999px; border:1px solid var(--border);
   color:var(--muted); background:transparent; cursor:pointer; font-size:13px;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
 }
-.pill.active{border-color:rgba(125,211,252,.7); color:var(--text)}
+.pill.active{border-color:var(--link); color:var(--text)}
 .pill:hover{color:var(--text)}
 
 .section{margin-top:18px}
