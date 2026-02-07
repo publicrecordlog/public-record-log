@@ -10,11 +10,13 @@
 <body>
   <div class="container">
     
-    <header class="header" role="banner">
-      <div class="titleblock">
+    <div class="notice" role="note">Public archive of source-linked interview transcripts. Records are reproduced verbatim for reference.</div>
+    
+    
+    <header class="masthead" role="banner">
+      <div class="mastleft">
         <div class="wordmark">Public Record Log</div>
-        <div class="subtitle">A public archive of timestamped, source-linked transcripts from on-the-ground interviews with U.S. officials.</div>
-        <div class="methodline">Transcripts are generated from publicly available video. Source links are always provided.</div>
+        <div class="subline">A public archive of timestamped, source-linked transcripts from on-the-ground interviews with U.S. officials.</div>
       </div>
       <nav class="topnav" aria-label="Primary">
         <a href="./index.html">Archive</a>
@@ -22,23 +24,24 @@
     </header>
     
     
-<section class="intro" aria-label="About this archive">
+<section class="docsec" aria-label="Archive overview">
   <h1>Public Record Log</h1>
   <p class="mission">A public archive of timestamped, source-linked transcripts from on-the-ground interviews with U.S. officials.</p>
-  <div class="aboutgrid">
-    <div class="card">
-      <h2>What this archive is</h2>
-      <p>Source-linked transcripts presented for citation and reference. Each record corresponds to a single YouTube <span class="mono">video_id</span>.</p>
-    </div>
-    <div class="card">
-      <h2>How records are created</h2>
-      <p>Audio is sourced from publicly available video. Records are produced via automated transcription and speaker labeling, with light human correction of obvious errors only.</p>
-    </div>
-    <div class="card">
-      <h2>Corrections & transparency policy</h2>
-      <p>No content is removed, reframed, or editorialized. Revisions are visible via published and updated timestamps and commit references.</p>
-    </div>
-  </div>
+</section>
+
+<section class="docsec" aria-label="What this archive is">
+  <h2>What this archive is</h2>
+  <p>Source-linked transcripts presented for citation and reference. Each record corresponds to a single YouTube <span class="mono">video_id</span>.</p>
+</section>
+
+<section class="docsec" aria-label="How records are created">
+  <h2>How records are created</h2>
+  <p>Audio is sourced from publicly available video. Records are produced via automated transcription and speaker labeling, with light human correction of obvious errors only.</p>
+</section>
+
+<section class="docsec" aria-label="Corrections and transparency policy">
+  <h2>Corrections &amp; transparency policy</h2>
+  <p>No content is removed, reframed, or editorialized. Revisions are visible via published and updated timestamps and commit references.</p>
 </section>
 
 
@@ -53,11 +56,18 @@
   </ul>
 </details>
 
-<div class="toolbar">
-  <div class="search"><input id="search" placeholder="Search title + transcript…" /></div>
-</div>
-<noscript><p class="noscript">Search and filters require JavaScript. Records are listed below.</p></noscript>
-<div class="section"><h2>Filter</h2><div class="pills" id="pills-month"></div><div class="pills" id="pills-interviewer"></div><div class="pills" id="pills-interviewee"></div></div>
+<section class="docsec" aria-label="Find records">
+  <h2>Find records</h2>
+  <div class="filters">
+    <label>Search <input id="search" type="search" placeholder="Search title and transcript" /></label>
+    <label>Month <select id="f_month"><option value="">All</option><option value="2026-02">2026-02</option></select></label>
+    <label>Interviewer <select id="f_interviewer"><option value="">All</option><option value="Julian Andreone">Julian Andreone</option></select></label>
+    <label>Interviewee <select id="f_interviewee"><option value="">All</option><option value="Sen. Shelley Moore Capito (R-WV)">Sen. Shelley Moore Capito (R-WV)</option>
+<option value="Sen. Tim Kaine (D-VA)">Sen. Tim Kaine (D-VA)</option>
+<option value="Sen. Tommy Tuberville (R-AL)">Sen. Tommy Tuberville (R-AL)</option></select></label>
+  </div>
+  <noscript><p class="noscript">Search and filters require JavaScript. Records are listed below.</p></noscript>
+</section>
 <div class="section">
   <h2>Latest transcripts</h2>
   <div class="list" id="list">
@@ -89,81 +99,42 @@ try {
 }
 const state = {q:'', month:null, interviewer:null, interviewee:null};
 
-function uniq(arr){ return Array.from(new Set(arr)).filter(Boolean); }
-
-function pill(containerId, label, key, value){
-  const btn = document.createElement('button');
-  btn.className = 'pill' + ((state[key]===value)?' active':'');
-  btn.textContent = label;
-  btn.onclick = () => { state[key] = (state[key]===value)?null:value; render(); };
-  document.getElementById(containerId).appendChild(btn);
-}
-
-function renderPills(){
-  document.getElementById('pills-month').innerHTML='';
-  document.getElementById('pills-interviewer').innerHTML='';
-  document.getElementById('pills-interviewee').innerHTML='';
-
-  pill('pills-month','All months','month',null);
-  uniq(data.map(d=>d.ym)).sort().reverse().forEach(m=>pill('pills-month', m, 'month', m));
-
-  pill('pills-interviewer','All interviewers','interviewer',null);
-  uniq(data.map(d=>d.interviewer)).sort().forEach(v=>pill('pills-interviewer', v, 'interviewer', v));
-
-  pill('pills-interviewee','All interviewees','interviewee',null);
-  uniq(data.map(d=>d.interviewee)).sort().forEach(v=>pill('pills-interviewee', v, 'interviewee', v));
-}
-
-function matches(d){
-  if (state.month && d.ym!==state.month) return false;
-  if (state.interviewer && d.interviewer!==state.interviewer) return false;
-  if (state.interviewee && d.interviewee!==state.interviewee) return false;
-  if (state.q){
-    const hay = (String(d.title||'') + "\n" + String(d.text||'')).toLowerCase();
-    if (!hay.includes(state.q)) return false;
-  }
-  return true;
-}
-
-function itemHTML(d){
-  const date = (d.captured_at||'').split('T')[0];
-  const people = [d.interviewer, d.interviewee].filter(Boolean).join(' → ');
-  const monthLink = './' + d.ym + '.html';
-  return `
-  <div class="item">
-      <p class="t"><a href="${d.href}">${escapeHtml(d.title)}</a></p>
-      <div class="meta">
-        <span class="badge">${escapeHtml(date)}</span>
-        <a class="badge" href="${monthLink}">${escapeHtml(d.ym)}</a>
-        ${people ? `<span class="badge">${escapeHtml(people)}</span>`:''}
-      </div>
-      <div class="links">
-        ${d.youtube_url ? `<a href="${d.youtube_url}">Source (YouTube)</a>`:''}
-        <span class="badge">video_id: ${escapeHtml(d.video_id)}</span>
-      </div>
-  </div>`;
-}
-
-function escapeHtml(s){
-  return (s||'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-}
+function normalize(s){ return String(s||'').toLowerCase(); }
 
 function render(){
-  if (!Array.isArray(data) || data.length===0) return;
-  renderPills();
-  const list = document.getElementById('list');
-  // Enhancement: replace server-rendered list with filtered list.
-  list.innerHTML='';
-  const filtered = data.filter(matches);
-  filtered.forEach(d=>{ list.insertAdjacentHTML('beforeend', itemHTML(d)); });
+  const q = normalize(document.getElementById('search').value).trim();
+  const m = document.getElementById('f_month').value;
+  const iv = document.getElementById('f_interviewer').value;
+  const ie = document.getElementById('f_interviewee').value;
+
+  const items = document.querySelectorAll('#list .item');
+  items.forEach(el => {
+    const month = el.getAttribute('data-month') || '';
+    const interviewer = el.getAttribute('data-interviewer') || '';
+    const interviewee = el.getAttribute('data-interviewee') || '';
+
+    let ok = true;
+    if (m && month !== m) ok = false;
+    if (iv && interviewer !== iv) ok = false;
+    if (ie && interviewee !== ie) ok = false;
+
+    if (ok && q){
+      const hay = normalize(el.innerText);
+      if (!hay.includes(q)) ok = false;
+    }
+
+    el.style.display = ok ? '' : 'none';
+  });
 }
 
-document.getElementById('search').addEventListener('input', (e)=>{ state.q = e.target.value.trim().toLowerCase(); render(); });
-render();
+['search','f_month','f_interviewer','f_interviewee'].forEach(id=>{
+  const el = document.getElementById(id);
+  if (el){ el.addEventListener('input', render); el.addEventListener('change', render); }
+});
 </script>
 
     <footer class="footer">
-      Generated deterministically from source markdown. Records are source-linked.
+      Generated deterministically from source markdown. Source links are preserved.
     </footer>
   </div>
 </body>
